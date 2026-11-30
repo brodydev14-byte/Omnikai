@@ -435,6 +435,15 @@
   var premiumBtn = document.querySelector('.cta-btn.premium');
 
   function selectPlan(plan) {
+    /* This page is reachable signed out, so visitors can read the pricing
+       before committing to anything. Choosing a tier is where an account
+       becomes necessary. They pass back through this page during onboarding,
+       so the choice is asked again there rather than stashed somewhere. */
+    if (window.OmniAuth && OmniAuth.configured && !OmniAuth.user()) {
+      window.location.href = 'index.html';
+      return;
+    }
+
     // Free tier is unchanged: straight into onboarding.
     if (plan !== 'warrior') {
       window.location.href = 'setup.html?plan=' + plan;

@@ -21,7 +21,13 @@
   'use strict';
 
   // Pages reachable without a session. Everything else is gated.
-  var PUBLIC_PAGES = ['index.html', 'reset-password.html', ''];
+  /* plans.html is public on purpose. It was gated, which meant nobody could
+     see what Warrior costs or includes without first creating an account --
+     people were being asked to sign up before learning what the product was
+     or what it charged. It shows no personal data, so there is nothing to
+     protect; selectPlan sends a signed-out visitor to sign up when they
+     actually choose a tier. */
+  var PUBLIC_PAGES = ['index.html', 'reset-password.html', 'plans.html', ''];
 
   // The onboarding chain: plans → setup → equipment → body → dashboard.
   // A signed-in user who hasn't finished it gets sent back to the start,

@@ -127,6 +127,37 @@
       color: var(--muted);
     }
 
+    /* WHAT THIS IS */
+    .pitch {
+      margin: 22px 0 26px;
+      padding-left: 14px;
+      border-left: 2px solid rgba(0, 200, 255, 0.35);
+    }
+    .pitch-head {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 1.35rem;
+      letter-spacing: 0.04em;
+      line-height: 1.15;
+      color: var(--white);
+      margin-bottom: 8px;
+    }
+    .pitch-body {
+      font-family: 'Inter', sans-serif;
+      font-size: 0.84rem;
+      line-height: 1.6;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+    .pitch-body strong { color: var(--white); font-weight: 600; }
+    .pitch-body a {
+      color: var(--blue);
+      text-decoration: underline;
+      text-underline-offset: 3px;
+      text-decoration-color: rgba(0, 200, 255, 0.4);
+      white-space: nowrap;
+    }
+    .pitch-body a:hover { color: var(--white); text-decoration-color: var(--white); }
+
     /* TABS */
     .tabs {
       display: flex;
@@ -539,6 +570,24 @@
         <div class="logo-name">OMNI<span>KAI</span></div>
       </div>
       <div class="tagline">Train Every Art &nbsp;·&nbsp; Master Every Form</div>
+    </div>
+
+    <!-- WHAT THIS IS
+         Everything above is a logo and a six-word tagline, and the hero panel
+         that carried the only concrete claims is display:none below 900px --
+         so a visitor on a phone was asked to create an account having learned
+         nothing about the product. This says what it is, and links to the
+         pricing, which is now readable without signing up. -->
+    <div class="pitch">
+      <div class="pitch-head">Programmed training for ten martial arts.</div>
+      <p class="pitch-body">
+        Structured sessions for BJJ, boxing, Muay Thai, MMA, wrestling and five more —
+        with round timers, rep counters and progress tracking. Plus strength work and
+        nutrition built for people who train.
+      </p>
+      <p class="pitch-body">
+        <strong>Free to start.</strong> <a href="plans.html">See what's included →</a>
+      </p>
     </div>
 
     <!-- TABS -->
