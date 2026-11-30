@@ -73,6 +73,31 @@ async function syncSubscription(sub: Stripe.Subscription): Promise<void> {
   const entitled = ENTITLED.has(sub.status);
   const customerId = typeof sub.customer === 'string' ? sub.customer : sub.customer?.id;
 
+  /* A profile records one subscription, but a customer can briefly hold two --
+     most realistically when someone cancels and then resubscribes before the
+     period they already paid for runs out. When the old one finally expires,
+     Stripe reports it deleted, and taking that at face value would downgrade
+     someone whose current subscription is alive and paid.
+
+     So an event that would remove access is ignored unless it concerns the
+     subscription this profile is actually on. Events that grant access are
+     always applied: a newer subscription should take over the record. */
+  if (!entitled) {
+    const { data: current } = await admin
+      .from('profiles')
+      .select('stripe_subscription_id')
+      .eq('id', userId)
+      .maybeSingle();
+
+    const tracked = current?.stripe_subscription_id;
+    if (tracked && tracked !== sub.id) {
+      console.info(
+        `ignoring ${sub.status} for ${sub.id}: ${userId} is on ${tracked}`,
+      );
+      return;
+    }
+  }
+
   const { error } = await admin
     .from('profiles')
     .update({
