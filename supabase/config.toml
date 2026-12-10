@@ -431,3 +431,8 @@ verify_jwt = true
 
 [functions.create-portal-session]
 verify_jwt = true
+
+# Spends an Anthropic API key on every call, so it must stay behind a login —
+# an open endpoint here is someone else's bill.
+[functions.estimate-food]
+verify_jwt = true

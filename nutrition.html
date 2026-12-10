@@ -730,7 +730,23 @@
     const matches = rankFoods(query);
 
     if (matches.length === 0) {
-      resultsEl.innerHTML = `<div style="font-family:'Inter',sans-serif;font-size:0.78rem;color:var(--muted);padding:10px 4px;">No results — use manual entry below or try a different search.</div>`;
+      /* The database is 75 foods, so the long tail lands here constantly.
+         Rather than "no results, type it yourself" — which is where people
+         give up on food logging — offer an estimate. Deliberately a button
+         and not automatic: it costs a fraction of a cent and a moment's
+         wait, and only the person typing knows whether they want it. */
+      resultsEl.innerHTML = '';
+      const prompt = document.createElement('div');
+      prompt.style.cssText = "font-family:'Inter',sans-serif;font-size:0.78rem;color:var(--muted);padding:10px 4px;";
+      prompt.textContent = 'Not in the database.';
+      resultsEl.appendChild(prompt);
+
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.style.cssText = 'width:100%;background:rgba(0,200,255,0.08);border:1px solid var(--border);border-radius:10px;padding:12px 14px;color:var(--blue);font-family:\'Bebas Neue\',sans-serif;font-size:0.95rem;letter-spacing:0.12em;cursor:pointer;';
+      btn.textContent = 'Estimate it →';
+      btn.onclick = function () { estimateFood(query.trim(), btn, resultsEl); };
+      resultsEl.appendChild(btn);
       return;
     }
 
@@ -748,6 +764,69 @@
       item.onclick = () => selectFood(food);
       resultsEl.appendChild(item);
     });
+  }
+
+  /** Ask the server for an estimate, then offer it like any other result. */
+  function estimateFood(text, btn, resultsEl) {
+    if (!window.OmniAuth || !OmniAuth.configured) return;
+
+    btn.disabled = true;
+    btn.textContent = 'Estimating…';
+
+    OmniAuth.client.functions
+      .invoke('estimate-food', { body: { text: text } })
+      .then(function (res) {
+        // A non-2xx arrives as res.error with the body attached; read the
+        // reason out of it so "that isn't food" doesn't look like a crash.
+        var data = res.data;
+        if (res.error && !data) {
+          return res.error.context && res.error.context.json
+            ? res.error.context.json().then(function (b) { throw b; })
+            : Promise.reject({ error: 'failed' });
+        }
+        if (data && data.error) throw data;
+
+        resultsEl.innerHTML = '';
+
+        var card = document.createElement('div');
+        card.className = 'food-result-item';
+        card.innerHTML =
+          '<div class="fri-icon">✨</div>' +
+          '<div class="fri-info">' +
+            '<div class="fri-name"></div>' +
+            '<div class="fri-macros"></div>' +
+          '</div>' +
+          '<div class="fri-cal"></div>';
+        // textContent, not innerHTML: the name comes back from a model and
+        // is shown to the user, so it is treated as text, never as markup.
+        card.querySelector('.fri-name').textContent = data.name;
+        card.querySelector('.fri-macros').textContent =
+          'P: ' + data.protein + 'g · C: ' + data.carbs + 'g · F: ' + data.fat + 'g' +
+          (data.assumption ? ' · ' + data.assumption : '');
+        card.querySelector('.fri-cal').textContent = data.cals;
+        card.onclick = function () {
+          selectFood({
+            name: data.name, cal: data.cals,
+            p: data.protein, c: data.carbs, f: data.fat,
+          });
+        };
+        resultsEl.appendChild(card);
+
+        var note = document.createElement('div');
+        note.style.cssText = "font-family:'Inter',sans-serif;font-size:0.72rem;color:var(--muted);padding:8px 4px 0;";
+        note.textContent = 'Estimated — tap to use it, then adjust anything that looks off.';
+        resultsEl.appendChild(note);
+      })
+      .catch(function (err) {
+        console.warn('[Omnikai] estimate failed:', err);
+        resultsEl.innerHTML = '';
+        var msg = document.createElement('div');
+        msg.style.cssText = "font-family:'Inter',sans-serif;font-size:0.78rem;color:var(--muted);padding:10px 4px;";
+        msg.textContent = (err && err.error === 'not_food')
+          ? "That doesn't look like food — try describing what you ate."
+          : "Couldn't estimate that one. Enter it manually below.";
+        resultsEl.appendChild(msg);
+      });
   }
 
   function selectFood(food) {
